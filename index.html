@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas de Histologia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #c7d2fe 100%);
+            min-height: 100vh;
+        }
+        
+        header {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1.5rem 2rem;
+        }
+        
+        h1 {
+            color: #312e81;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: #6b7280;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .search-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 9999px;
+            background: #e5e7eb;
+            color: #374151;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn:hover {
+            background: #d1d5db;
+        }
+        
+        .filter-btn.active {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .results-count {
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f3f4f6;
+        }
+        
+        .card-content {
+            padding: 1rem;
+        }
+        
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-info {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+        
+        .card-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #e0e7ff;
+            color: #4338ca;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 0.75rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 0.5rem;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #111827;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0.5rem;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-image {
+            width: 100%;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .detail-section {
+            margin-bottom: 1rem;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+        
+        .detail-text {
+            color: #4b5563;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #9ca3af;
+            font-size: 1.125rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Atlas de Histologia</h1>
+        <p class="subtitle">Banco de Lâminas para Estudo</p>
+    </header>
+    
+    <div class="container">
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nome, órgão ou estrutura...">
+            <div class="filters" id="filters"></div>
+        </div>
+        
+        <p class="results-count" id="resultsCount"></p>
+        
+        <div class="cards-grid" id="cardsGrid"></div>
+        <div class="no-results" id="noResults" style="display: none;">
+            Nenhuma lâmina encontrada com os filtros selecionados.
+        </div>
+    </div>
+    
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+    
+    <script>
+        const slides = [
+            {
+                id: 1,
+                title: "Artéria Elástica - Vista Panorâmica",
+                organ: "Aorta",
+                category: "Artéria Elástica",
+                staining: "HE (Hematoxilina-Eosina)",
+                magnification: "40x",
+                structures: "Túnica íntima, túnica média, túnica adventícia, lúmen arterial",
+                description: "Visão panorâmica de artéria elástica mostrando sua estrutura geral em corte transversal. Observe as três túnicas características e o amplo lúmen.",
+                image: "IMG-0050.jpg"
+            },
+            {
+                id: 2,
+                title: "Artéria Elástica - Camada Muscular",
+                organ: "Aorta",
+                category: "Artéria Elástica",
+                staining: "HE (Hematoxilina-Eosina)",
+                magnification: "100x",
+                structures: "Túnica média, fibras elásticas, células musculares lisas",
+                description: "Detalhe da túnica média evidenciando as fibras elásticas organizadas em camadas concêntricas e células musculares lisas entre elas.",
+                image: "IMG-0051.jpg"
+            },
+            {
+                id: 3,
+                title: "Artéria Elástica - Túnica Adventícia",
+                organ: "Aorta",
+                category: "Artéria Elástica",
+                staining: "HE (Hematoxilina-Eosina)",
+                magnification: "100x",
+                structures: "Túnica adventícia, vasa vasorum, tecido conjuntivo frouxo",
+                description: "Detalhe da túnica adventícia (camada externa) mostrando os vasa vasorum - pequenos vasos que nutrem a parede arterial - em tecido conjuntivo frouxo.",
+                image: "IMG-0052.jpg"
+            }
+        ];
+        
+        let currentFilter = 'Todos';
+        let searchTerm = '';
+        
+        const categories = ['Todos', ...new Set(slides.map(s => s.category))];
+        
+        function init() {
+            renderFilters();
+            renderCards();
+            
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchTerm = e.target.value.toLowerCase();
+                renderCards();
+            });
+        }
+        
+        function renderFilters() {
+            const filtersDiv = document.getElementById('filters');
+            filtersDiv.innerHTML = categories.map(cat => 
+                `<button class="filter-btn ${cat === currentFilter ? 'active' : ''}" onclick="setFilter('${cat}')">${cat}</button>`
+            ).join('');
+        }
+        
+        function setFilter(category) {
+            currentFilter = category;
+            renderFilters();
+            renderCards();
+        }
+        
+        function renderCards() {
+            const filtered = slides.filter(slide => {
+                const matchesSearch = slide.title.toLowerCase().includes(searchTerm) ||
+                                    slide.organ.toLowerCase().includes(searchTerm) ||
+                                    slide.structures.toLowerCase().includes(searchTerm);
+                const matchesCategory = currentFilter === 'Todos' || slide.category === currentFilter;
+                return matchesSearch && matchesCategory;
+            });
+            
+            document.getElementById('resultsCount').textContent = 
+                `${filtered.length} ${filtered.length === 1 ? 'lâmina encontrada' : 'lâminas encontradas'}`;
+            
+            const grid = document.getElementById('cardsGrid');
+            const noResults = document.getElementById('noResults');
+            
+            if (filtered.length === 0) {
+                grid.style.display = 'none';
+                noResults.style.display = 'block';
+            } else {
+                grid.style.display = 'grid';
+                noResults.style.display = 'none';
+                
+                grid.innerHTML = filtered.map(slide => `
+                    <div class="card" onclick="openModal(${slide.id})">
+                        <img src="${slide.image}" alt="${slide.title}" class="card-image">
+                        <div class="card-content">
+                            <h3 class="card-title">${slide.title}</h3>
+                            <p class="card-info"><strong>Órgão:</strong> ${slide.organ}</p>
+                            <p class="card-info"><strong>Coloração:</strong> ${slide.staining}</p>
+                            <p class="card-info"><strong>Aumento:</strong> ${slide.magnification}</p>
+                            <span class="card-tag">${slide.category}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function openModal(id) {
+            const slide = slides.find(s => s.id === id);
+            if (!slide) return;
+            
+            document.getElementById('modalTitle').textContent = slide.title;
+            document.getElementById('modalBody').innerHTML = `
+                <img src="${slide.image}" alt="${slide.title}" class="modal-image">
+                <div class="detail-section">
+                    <div class="detail-label">Órgão/Tecido</div>
+                    <div class="detail-text">${slide.organ}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-label">Tipo de Coloração</div>
+                    <div class="detail-text">${slide.staining}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-label">Magnificação</div>
+                    <div class="detail-text">${slide.magnification}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-label">Estruturas a Identificar</div>
+                    <div class="detail-text">${slide.structures}</div>
+                </div>
+                <div class="detail-section">
+                    <div class="detail-label">Descrição</div>
+                    <div class="detail-text">${slide.description}</div>
+                </div>
+                <span class="card-tag">${slide.category}</span>
+            `;
+            
+            document.getElementById('modal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+        
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
+        
+        init();
+    </script>
+</body>
+</html>
